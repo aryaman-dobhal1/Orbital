@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Orbital: an observatory instrument, not a sci-fi HUD.
+   The planet and its traffic are the only loud thing on screen.
+   Chrome is quiet glass with three text tones. Blue marks selection
+   and the active state, amber marks simulated time, red is reserved
+   for debris and alerts. No glows, brackets or scanlines.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --space: #03050a;
+  --navy: #07111f;
+  --navy-2: #0b1626;
+  --navy-3: #121f33;
+  --line: rgb(234 244 255 / 0.07);
+  --line-strong: rgb(234 244 255 / 0.14);
+
+  --white: #eaf4ff;
+  --silver: #93a3b8;
+  --dim: #5e6b7e;
+
+  --blue: #38bdf8;
+  --cyan: #7dd3fc; /* softened: the brief's #00E5FF stays in the scene, not the chrome */
+  --amber: #ffb547;
+  --red: #ff4057;
+  --violet: #a78bfa;
+  --green: #4ade80;
+
+  --glass: rgb(8 13 23 / 0.72);
+  --radius: 14px;
+}
+
+@theme inline {
+  --color-space: var(--space);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-navy-3: var(--navy-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-white: var(--white);
+  --color-silver: var(--silver);
+  --color-dim: var(--dim);
+  --color-blue: var(--blue);
+  --color-cyan: var(--cyan);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --color-violet: var(--violet);
+  --color-green: var(--green);
+  --color-obsidian: var(--space);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--space);
+  color: var(--white);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.scrollable {
+  overflow: auto;
+}
+
+::selection {
+  background: rgb(56 189 248 / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Figures line up in every readout; no monospace needed. */
+.font-mono,
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Titles: the same family set wide and light. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+/* Small labels: sentence case, quiet, no tracking. */
+.hud {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dim);
+  letter-spacing: 0.005em;
+}
+
+html[data-contrast="high"] {
+  --line: rgb(180 220 255 / 0.35);
+  --line-strong: rgb(200 230 255 / 0.6);
+  --silver: #d4e2f2;
+  --dim: #a9bdd4;
+}
+html[data-contrast="high"] .panel {
+  background: rgb(3 6 12 / 0.96) !important;
+}
+
+@layer components {
+  .panel {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  }
+
+  /* Menus and sheets that open over other panels need to read on their own. */
+  .popover {
+    background: rgb(9 14 24 / 0.97);
+    border-color: var(--line-strong);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.85);
+  }
+
+  .well {
+    background: rgb(255 255 255 / 0.025);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.04);
+    padding: 0.4rem 0.7rem;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--white);
+    transition: background 160ms, border-color 160ms, color 160ms;
+  }
+  .btn:hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: var(--line-strong);
+  }
+  .btn[aria-pressed="true"],
+  .btn-primary {
+    background: rgb(56 189 248 / 0.14);
+    border-color: rgb(56 189 248 / 0.35);
+    color: var(--white);
+  }
+  .btn-solid {
+    background: var(--white);
+    color: var(--space);
+    border-color: var(--white);
+  }
+  .btn-solid:hover {
+    background: #fff;
+    color: var(--space);
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: transparent;
+  }
+  .btn-sm {
+    padding: 0.28rem 0.55rem;
+    font-size: 11.5px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    padding: 0.12rem 0.55rem;
+    font-size: 11.5px;
+    color: var(--silver);
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgb(255 255 255 / 0.035);
+    padding: 0.5rem 0.7rem;
+    font-size: 13px;
+    color: var(--white);
+  }
+  .field::placeholder {
+    color: var(--dim);
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgb(56 189 248 / 0.5);
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .live-beacon {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--blue);
+  }
+  .live-beacon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    animation: beacon 2.6s ease-out infinite;
+  }
+  @keyframes beacon {
+    from { transform: scale(1); opacity: 0.5; }
+    to { transform: scale(2.6); opacity: 0; }
+  }
+
+  .row-hover {
+    border-radius: 8px;
+    transition: background-color 140ms ease;
+  }
+  .row-hover:hover,
+  .row-hover[aria-current="true"] {
+    background: rgb(255 255 255 / 0.05);
+  }
+}
+
+/* Faint grid behind charts and the control room. */
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgb(234 244 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(234 244 255 / 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Day ticks under the time scrubber. */
+.ruler {
+  background-image: linear-gradient(to right, rgb(234 244 255 / 0.12) 1px, transparent 1px);
+  background-size: 40px 4px;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+}
+
+/* Retired effects, kept as no-ops so stray class names do nothing. */
+.grain,
+.scanline {
+  display: none;
+}
+
+.vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 60%, rgb(3 5 10 / 0.45) 100%);
+}
+
+@keyframes sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.radar-sweep {
+  animation: sweep 8s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+/* Waiting state: a slow breath, not a strobe. */
+@keyframes breathe {
+  50% { opacity: 0.45; }
+}
+.blink {
+  animation: breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+input[type="range"].slider {
+  appearance: none;
+  background: transparent;
+  height: 18px;
+}
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+input[type="range"].slider::-moz-range-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5.5px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgb(234 244 255 / 0.08);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--white);
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanline,
+  .radar-sweep,
+  .blink,
+  .live-beacon::after {
+    animation: none;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--white);
+  color: var(--space);
+}
+.skip-link:focus {
+  top: 12px;
+}

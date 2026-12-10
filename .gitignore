@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+data/raw/
+test-results/
+playwright-report/
+.playwright-mcp/
+.env*
+data/geonames/
