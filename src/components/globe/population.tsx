@@ -27,6 +27,7 @@ uniform float uScale;
 uniform float uSelected;
 uniform float uHovered;
 uniform float uHideSelected;
+uniform float uDebrisBoost;
 uniform float uReveal;
 uniform float uTime;
 varying vec3 vColor;
@@ -57,7 +58,8 @@ void main() {
   gl_Position = projectionMatrix * mv;
   int c = int(aCat + 0.5);
   float base = c == 0 ? 8.0 : c == 1 ? 5.0 : c == 10 ? 1.7 : c == 9 ? 2.8 : c == 8 ? 2.3 : 2.6;
-  float persp = clamp(3.4 / max(-mv.z, 0.001), 0.7, 5.0);
+  if (c == 10 || c == 9) base *= uDebrisBoost;
+  float persp = clamp(3.4 / max(-mv.z, 0.001), 1.15, 5.0);
   float size = base * persp;
   if (aState > 2.5) size *= 1.7;
   if (aState < 1.5) size *= 0.75;
@@ -150,6 +152,7 @@ export function Population({ catalog }: { catalog: Catalog }) {
           uColors: { value: CATEGORIES.map((c) => new THREE.Color(c.color)) },
           uAlt: { value: new THREE.Vector2(0, 1e6) },
           uScale: { value: 1 },
+          uDebrisBoost: { value: 1 },
           uSelected: { value: -1 },
           uHovered: { value: -1 },
           uHideSelected: { value: 0 },
@@ -199,6 +202,8 @@ export function Population({ catalog }: { catalog: Catalog }) {
     u.uDt.value = (frame.t - drawState.packT) / 1000;
     u.uAlt.value.set(st.filters.alt[0], st.filters.alt[1]);
     u.uScale.value = dpr * st.markerScale;
+    // The debris view is about fragments: draw them big enough to see against the night side.
+    u.uDebrisBoost.value += ((st.mode === "debris" ? 1.9 : 1) - u.uDebrisBoost.value) * 0.1;
     u.uSelected.value = st.selected !== null ? catalog.indexOf(st.selected) : -1;
     u.uHovered.value = st.hovered !== null ? catalog.indexOf(st.hovered) : -1;
     u.uHideSelected.value = st.follow ? 1 : 0;

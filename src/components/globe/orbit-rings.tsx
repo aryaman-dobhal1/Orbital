@@ -141,8 +141,8 @@ export function OrbitRings({ catalog }: { catalog: Catalog }) {
       built.current = { key, at: now, packT: pack.t };
       builtT.current = pack.t;
       // Fainter rings when there are many of them.
-      material.uniforms.uBase.value = n > 800 ? 0.018 : n > 200 ? 0.035 : n > 40 ? 0.07 : 0.14;
-      material.uniforms.uTail.value = n > 800 ? 0.35 : 0.7;
+      material.uniforms.uBase.value = n > 1500 ? 0.006 : n > 800 ? 0.009 : n > 200 ? 0.025 : n > 40 ? 0.06 : 0.14;
+      material.uniforms.uTail.value = n > 1500 ? 0.16 : n > 800 ? 0.22 : n > 200 ? 0.45 : 0.7;
     }
     material.uniforms.uDt.value = (frame.t - builtT.current) / 1000;
     material.uniforms.uOpacity.value = cinematic.rings;

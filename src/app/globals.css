@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Scan only the source tree for class names, not public/data (several MB of JSON). */
+@import "tailwindcss" source("../");
 
 /* ─────────────────────────────────────────────────────────────
    Orbital: an observatory instrument, not a sci-fi HUD.

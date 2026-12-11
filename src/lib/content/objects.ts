@@ -12,6 +12,7 @@ export type ObjectNote = {
   daily?: boolean;
 };
 
+const intdes = (cospar: string) => ({ label: "CelesTrak SATCAT: launch " + cospar.slice(0, 8), url: `https://celestrak.org/satcat/table-satcat.php?INTDES=${cospar.slice(0, 8)}` });
 const nssdca = (cospar: string) => ({ label: "NASA NSSDCA Master Catalog", url: `https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=${cospar}` });
 
 export const OBJECT_NOTES: ObjectNote[] = [
@@ -24,7 +25,7 @@ export const OBJECT_NOTES: ObjectNote[] = [
       ["Continuously crewed since", "2 Nov 2000 (Expedition 1)"],
       ["Partners", "NASA, Roscosmos, ESA, JAXA, CSA"],
     ],
-    sources: [{ label: "NASA: International Space Station", url: "https://www.nasa.gov/international-space-station/" }, nssdca("1998-067A")],
+    sources: [{ label: "NASA: International Space Station", url: "https://www.nasa.gov/international-space-station/" }, intdes("1998-067A")],
     daily: true,
   },
   {
@@ -36,7 +37,7 @@ export const OBJECT_NOTES: ObjectNote[] = [
       ["Wentian launch", "24 Jul 2022"],
       ["Mengtian launch", "31 Oct 2022"],
     ],
-    sources: [{ label: "China Manned Space Agency", url: "https://en.cmse.gov.cn/" }, nssdca("2021-035A")],
+    sources: [{ label: "China Manned Space Agency", url: "https://en.cmse.gov.cn/" }, intdes("2021-035A")],
     daily: true,
   },
   {
@@ -47,7 +48,7 @@ export const OBJECT_NOTES: ObjectNote[] = [
       ["Launch", "24 Apr 1990, STS-31 (Discovery), Kennedy Space Center"],
       ["Servicing missions", "5 (1993–2009)"],
     ],
-    sources: [{ label: "NASA: Hubble", url: "https://science.nasa.gov/mission/hubble/" }, nssdca("1990-037B")],
+    sources: [{ label: "NASA: Hubble", url: "https://science.nasa.gov/mission/hubble/" }, intdes("1990-037B")],
     daily: true,
   },
   {
@@ -58,7 +59,7 @@ export const OBJECT_NOTES: ObjectNote[] = [
       ["Launch", "17 Mar 1958, Vanguard rocket, Cape Canaveral"],
       ["Mass", "1.47 kg, a 16.5 cm sphere"],
     ],
-    sources: [nssdca("1958-002B")],
+    sources: [intdes("1958-002B")],
     daily: true,
   },
   {

@@ -307,7 +307,7 @@ export function LeftPanel() {
   const [open, setOpen] = useState(true);
   const dirty = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) || h;
   return (
-    <aside className={cn("panel pointer-events-auto fixed left-3 top-[4.25rem] z-20 hidden w-[19.5rem] flex-col sm:flex", open ? "max-h-[calc(100vh-13.5rem)]" : "")} aria-label="Filters and layers">
+    <aside className={cn("panel pointer-events-auto fixed left-3 top-[4.25rem] z-20 hidden w-[19.5rem] flex-col sm:flex", open ? "max-h-[calc(100vh-var(--tb,9.75rem)-5rem)]" : "")} aria-label="Filters and layers">
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3">
         <div>
           <p className="display text-[16px] leading-tight text-white">What&apos;s in orbit</p>

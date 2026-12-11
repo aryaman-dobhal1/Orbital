@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CalendarClock, ChevronsLeft, ChevronsRight, Pause, Play, Radio, Rewind, SkipForward } from "lucide-react";
 import { clock, isLive, simNow, SPEEDS, useStore } from "@/state/store";
@@ -96,6 +96,18 @@ export function TimeBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Publish the bar's height as --tb so panels above it can sit clear of it at any width.
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    const root = document.documentElement.style;
+    if (!el) return;
+    const ro = new ResizeObserver(() => root.setProperty("--tb", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty("--tb");
+    };
+  }, []);
+
   const i = cat && selected !== null ? cat.indexOf(selected) : -1;
   const period = i >= 0 ? cat!.period[i] : null;
   const age = i >= 0 ? elementAgeDays(cat!.cols.epoch[i], t) : cat ? elementAgeDays(cat.medianEpoch(), t) : 0;
@@ -110,7 +122,7 @@ export function TimeBar() {
   }
 
   return (
-    <div className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-2 sm:px-4 sm:pb-3", compact && "opacity-90")}>
+    <div ref={measure} data-occlude="bottom" className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-2 sm:px-4 sm:pb-3", compact && "opacity-90")}>
       <div className="panel pointer-events-auto w-full max-w-[920px] px-4 pb-1.5 pt-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Clock readout */}

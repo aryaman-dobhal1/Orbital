@@ -8,9 +8,10 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    // Catalogue and textures are content-stable between builds.
+    // Textures never change. The data files keep their names across rebuilds, so browsers must
+    // revalidate them soon after a deploy (a 304 is cheap; the catalogue is several MB).
     return [
-      { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/data/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=3600" }] },
       { source: "/textures/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },

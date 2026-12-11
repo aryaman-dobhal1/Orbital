@@ -27,6 +27,7 @@ export const MORE = [
   { href: "/launches", label: "Launch archive", note: "Every launch since 1957" },
   { href: "/constellations", label: "Constellations", note: "Starlink, GPS, Galileo…" },
   { href: "/lab", label: "Simulation lab", note: "Hypothetical orbits" },
+  { href: "/challenge", label: "Orbit challenge", note: "A quiz answered from live data" },
   { href: "/about", label: "Data & methods", note: "Sources, accuracy, limits" },
 ];
 

@@ -55,7 +55,7 @@ export function ObserverMarker() {
           <meshBasicMaterial color="#FFB547" transparent opacity={0.8} />
         </mesh>
         <Html position={[0, 0, 0.045]} center zIndexRange={[15, 0]} style={{ pointerEvents: "none" }}>
-          <div className="whitespace-nowrap rounded-sm border border-amber/50 bg-obsidian/80 px-1.5 py-0.5 font-mono text-[11px] text-amber">◉ {obs.name}</div>
+          <div className="whitespace-nowrap rounded-full bg-obsidian/75 px-2 py-[2px] text-[11.5px] text-amber backdrop-blur-sm">{obs.name}</div>
         </Html>
       </group>
       {passLine && <primitive object={passLine} />}
@@ -71,7 +71,7 @@ export function LabOrbit() {
   const groundGeo = useMemo(() => new THREE.BufferGeometry(), []);
   const orbitLine = useMemo(() => Object.assign(new THREE.Line(orbitGeo, new THREE.LineBasicMaterial({ color: "#A78BFA", transparent: true, opacity: 0.9, depthWrite: false })), { frustumCulled: false }), [orbitGeo]);
   const groundLine = useMemo(() => Object.assign(new THREE.Line(groundGeo, new THREE.LineBasicMaterial({ color: "#A78BFA", transparent: true, opacity: 0.55, depthWrite: false })), { frustumCulled: false }), [groundGeo]);
-  const marker = useRef<THREE.Mesh>(null);
+  const marker = useRef<THREE.Group>(null);
   const lastBuild = useRef(0);
   useEffect(() => {
     lastBuild.current = 0;
@@ -98,10 +98,15 @@ export function LabOrbit() {
   return (
     <>
       <primitive object={orbitLine} />
-      <mesh ref={marker}>
-        <octahedronGeometry args={[0.018, 0]} />
-        <meshBasicMaterial color="#A78BFA" wireframe />
-      </mesh>
+      <group ref={marker}>
+        <mesh>
+          <sphereGeometry args={[0.009, 16, 12]} />
+          <meshBasicMaterial color="#A78BFA" />
+        </mesh>
+        <Html center zIndexRange={[14, 0]} style={{ pointerEvents: "none", transform: "translate(0, -20px)" }}>
+          <div className="whitespace-nowrap rounded-full bg-obsidian/70 px-2 py-[2px] text-[11.5px] text-violet backdrop-blur-sm">Your hypothetical orbit</div>
+        </Html>
+      </group>
       <EarthFrame>
         <primitive object={groundLine} />
       </EarthFrame>

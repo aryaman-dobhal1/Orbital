@@ -60,6 +60,7 @@ export function HumanityCounter({ className = "" }: { className?: string }) {
 export function Explore() {
   useRouteMode("explore");
   const { show, done } = useIntro();
+  const selected = useStore((s) => s.selected);
   useEffect(() => {
     useStore.setState({ introActive: show !== false });
     return () => useStore.setState({ introActive: false });
@@ -70,9 +71,12 @@ export function Explore() {
       {show === false && (
         <>
           <LeftPanel />
-          <div className="pointer-events-none fixed bottom-[8.75rem] left-3 z-10 hidden 2xl:block">
-            <HumanityCounter />
-          </div>
+          {/* Bottom right, beside the time bar; the object panel takes this corner when open. */}
+          {selected === null && (
+            <div className="pointer-events-none fixed bottom-3 right-3 z-10 hidden min-[1680px]:block">
+              <HumanityCounter />
+            </div>
+          )}
         </>
       )}
     </>

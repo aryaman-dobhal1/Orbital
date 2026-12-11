@@ -9,10 +9,10 @@ import { fly, select, setLayers, toggleFavorite, useStore, type FollowMode } fro
 import { CATEGORIES, GROUPS } from "@/lib/catalog/schema";
 import { NOTE_BY_ID } from "@/lib/content/objects";
 import { loadCodes, type Codes } from "@/lib/catalog/stats";
-import { elementAgeDays, freshness } from "@/lib/orbit/sgp4";
+import { elementAgeDays, freshness, stateAt } from "@/lib/orbit/sgp4";
 import { inShadow, sunTemeKm } from "@/lib/orbit/frames";
 import { REGIMES } from "@/lib/catalog/catalog";
-import { fmtAge, fmtKm, fmtLat, fmtLon, fmtNum, fmtUtc } from "@/lib/format";
+import { fmtAge, fmtLat, fmtLon, fmtNum, fmtUtc } from "@/lib/format";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/cn";
 import { shareUrl } from "@/components/shell/share-sync";
@@ -55,11 +55,15 @@ export function Section({ title, badge, children }: { title: string; badge?: Rea
 }
 
 export function Telemetry({ index }: { index: number }) {
-  const s = useSelectedState(5);
+  const fromFrame = useSelectedState(5);
   const t = useSimTime(5);
+  const cat = useCatalog();
+  // The globe's frame loop fills selectedState; until its first frame (or with no globe, as on
+  // the database page) propagate here, so "can't propagate" only shows when SGP4 really fails.
+  const rec = !fromFrame && cat ? cat.satrec(index) : null;
+  const s = fromFrame ?? (rec ? stateAt(rec, t) : null);
   if (!s) return <p className="text-[12px] text-amber">SGP4 cannot propagate these elements at this time (likely decayed or far from the element epoch).</p>;
   const dark = inShadow(s.r, sunTemeKm(t));
-  void index;
   return (
     <>
       <div className="grid grid-cols-3 gap-2">
@@ -76,7 +80,7 @@ export function Telemetry({ index }: { index: number }) {
         ))}
       </div>
       <Row k="Sub-satellite point" v={`${fmtLat(s.lat)}, ${fmtLon(s.lon)}`} />
-      <Row k="Illumination" v={dark ? "In Earth's shadow" : "Sunlit"} tone={dark ? "text-violet" : "text-amber"} />
+      <Row k="Illumination" v={dark ? "In Earth's shadow" : "Sunlit"} tone={dark ? "text-silver" : "text-white"} />
       <p className="mt-1.5 text-[10.5px] leading-snug text-dim">Calculated with SGP4 from public orbital elements at the simulated time. This is an orbit prediction, not spacecraft telemetry. Altitude is above the WGS-84 ellipsoid; radius is distance from Earth&apos;s centre.</p>
     </>
   );
@@ -134,7 +138,7 @@ export function ObjectFacts({ index, codes }: { index: number; codes: Codes | nu
   );
 }
 
-export function MissionNote({ id, cospar }: { id: number; cospar: string }) {
+export function MissionNote({ id }: { id: number; cospar?: string }) {
   const note = NOTE_BY_ID.get(id);
   return (
     <Section title="Mission">
@@ -148,7 +152,7 @@ export function MissionNote({ id, cospar }: { id: number; cospar: string }) {
         <p className="text-[11.5px] leading-snug text-dim">No curated mission description for this object. ORBITAL only describes missions from cited sources; the public records below have more.</p>
       )}
       <div className="mt-2 flex flex-col gap-1">
-        {[...(note?.sources ?? []), ...(cospar && !note?.sources.some((s) => s.url.includes("nssdc")) ? [{ label: "NASA NSSDCA Master Catalog", url: `https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=${cospar}` }] : []), { label: "CelesTrak SATCAT record", url: `https://celestrak.org/satcat/table-satcat.php?CATNR=${id}` }, { label: "Current elements (CelesTrak OMM)", url: `https://celestrak.org/NORAD/elements/gp.php?CATNR=${id}&FORMAT=JSON-PRETTY` }].map((s) => (
+        {[...(note?.sources ?? []), { label: "CelesTrak SATCAT record", url: `https://celestrak.org/satcat/table-satcat.php?CATNR=${id}` }, { label: "Current elements (CelesTrak OMM)", url: `https://celestrak.org/NORAD/elements/gp.php?CATNR=${id}&FORMAT=JSON-PRETTY` }].map((s) => (
           <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[11.5px] text-blue hover:text-cyan">
             <ExternalLink size={11} /> {s.label}
           </a>
@@ -221,10 +225,10 @@ export function ObjectPanel() {
   const color = useStore.getState().colors[c.cat[i]];
   const fav = favorites.includes(selected);
   // The ISS page has its own dedicated panel.
-  if (path.startsWith("/iss") && selected === 25544) return null;
+  if (path.startsWith("/iss") && (selected === 25544 || selected === 48274)) return null;
 
   return (
-    <aside className={cn("panel pointer-events-auto fixed z-30 flex flex-col", "inset-x-2 bottom-[8.5rem] max-h-[46vh] sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-[4.25rem] sm:max-h-[calc(100vh-13.5rem)] sm:w-[23rem]")} aria-label={`Selected object: ${c.name[i]}`}>
+    <aside data-occlude="bottom" className={cn("panel pointer-events-auto fixed z-30 flex flex-col", "inset-x-2 bottom-[calc(var(--tb,8rem)+0.5rem)] max-h-[46vh] sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-[4.25rem] sm:max-h-[calc(100vh-var(--tb,9.75rem)-5rem)] sm:w-[23rem]")} aria-label={`Selected object: ${c.name[i]}`}>
       <header className="flex items-start gap-3 px-4 pb-3 pt-3.5">
         <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
         <div className="min-w-0 flex-1">

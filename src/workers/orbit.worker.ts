@@ -6,7 +6,7 @@
 //   passes     pass prediction for one object over an observer
 //   proximity  geometric close-approach screening of one object against the catalogue
 //   nearest    the objects closest to one object at an instant
-import { json2satrec } from "satellite.js";
+import { json2satrec } from "@/lib/orbit/satellite";
 import { stateAt, type SatRec } from "../lib/orbit/sgp4";
 import { packState, STRIDE } from "../lib/orbit/kepler";
 import { predictPasses } from "../lib/orbit/passes";

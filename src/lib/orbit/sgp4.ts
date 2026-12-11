@@ -1,5 +1,5 @@
 // SGP4 propagation via satellite.js, plus the geodetic conversions the UI reports.
-import { json2satrec, propagate, eciToGeodetic, eciToEcf, ecfToLookAngles, gstime, type SatRec } from "satellite.js";
+import { json2satrec, propagate, eciToGeodetic, eciToEcf, ecfToLookAngles, gstime, type SatRec } from "@/lib/orbit/satellite";
 import { temeToScene, type V3 } from "./frames";
 
 export type { SatRec };

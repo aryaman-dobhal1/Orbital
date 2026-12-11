@@ -138,6 +138,20 @@ export const clock = {
 };
 
 /* ── Other actions ── */
+
+/** A highlight to apply once the next page has set itself up (pages reset highlights when they unmount). */
+/**
+ * Carries a highlight from one route to the next. Route cleanups may run before or after the
+ * next route's setup, so instead of passing the value along, the highlight is set right away
+ * and cleanups leave it alone until `keepUntil`.
+ */
+export const handoff = {
+  keepUntil: 0,
+  highlight(h: Highlight) {
+    handoff.keepUntil = performance.now() + 3000;
+    useStore.setState({ highlight: h });
+  },
+};
 export function fly(f: Flight, duration?: number) {
   useStore.setState({ flight: { ...f, seq: ++flightSeq, duration } });
 }

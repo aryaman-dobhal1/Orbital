@@ -41,11 +41,22 @@ async function cached(file: string, url: string, opts: { maxBytes?: number; note
   // CelesTrak answers 500 now and then under load; back off and retry a few times.
   for (let attempt = 0; attempt < 4; attempt++) {
     res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (res.ok) break;
+    // 403 is CelesTrak refusing a repeat download (the dev server's /api/elements may have just
+    // fetched the same file); retrying won't help.
+    if (res.ok || res.status === 403) break;
     process.stdout.write(`HTTP ${res.status}, retrying … `);
     await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
   }
-  if (!res || !res.ok || !res.body) throw new Error(`${url}: HTTP ${res?.status}`);
+  if (!res || !res.ok || !res.body) {
+    // Fall back to an older download rather than failing, and keep its real fetch time.
+    if (existsSync(path) && existsSync(meta)) {
+      const m = JSON.parse(await readFile(meta, "utf8"));
+      console.log(`HTTP ${res?.status}; using the copy from ${m.fetchedAt}`);
+      if (opts.name) sources.push({ name: opts.name, url, fetchedAt: m.fetchedAt, note: opts.note });
+      return readFile(path, "utf8");
+    }
+    throw new Error(`${url}: HTTP ${res?.status}`);
+  }
   let text: string;
   if (opts.maxBytes) {
     // Read only the head of very large files (SOCRATES is sorted, so the head is what we need).
@@ -111,7 +122,28 @@ async function main() {
       if (!prev || g.epoch > prev.epoch) elements.set(g.id, g);
     }
   }
-  console.log(`  ${elements.size} objects with elements, ${activeIds.size} active`);
+  console.log(`  ${elements.size} objects from the named queries, ${activeIds.size} active`);
+
+  // The named queries miss retired payloads outside GEO and pieces not named DEB or R/B
+  // (FENGYUN 1A, for one). Querying by launch year covers everything CelesTrak publishes.
+  console.log("Element sets by launch year");
+  const lastYear = new Date().getUTCFullYear();
+  for (let y = 1958; y <= lastYear; y++) {
+    try {
+      const url = gpUrl(`INTDES=${y}`);
+      const text = await cached(`gp-year-${y}.csv`, url);
+      for (const r of parseCsv(text)) {
+        const g = gpRow(r);
+        if (!g) continue;
+        const prev = elements.get(g.id);
+        if (!prev || g.epoch > prev.epoch) elements.set(g.id, g);
+      }
+    } catch (e) {
+      console.warn(`  ${y}: ${(e as Error).message}`);
+    }
+  }
+  sources.push({ name: "CelesTrak GP: every object by launch year", url: gpUrl(`INTDES=${lastYear}`).replace(String(lastYear), "<year>"), fetchedAt: new Date().toISOString(), note: `One query per launch year, 1958 to ${lastYear}.` });
+  console.log(`  ${elements.size} objects with elements`);
 
   // Notable objects outside every group we query (retired payloads), fetched one by one.
   console.log("Notable objects");

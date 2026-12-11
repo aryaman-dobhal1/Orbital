@@ -18,6 +18,7 @@ import { DensityShells } from "./shells";
 import { LabOrbit, Labels, ObserverMarker } from "./overlays";
 import { CameraRig, HOME } from "./camera-rig";
 import { Picker } from "./picker";
+import { ViewOffset } from "./view-offset";
 
 function Scene({ catalog, reduced, dpr }: { catalog: Catalog | null; reduced: boolean; dpr: number }) {
   const shells = useStore((s) => s.layers.shells);
@@ -38,6 +39,7 @@ function Scene({ catalog, reduced, dpr }: { catalog: Catalog | null; reduced: bo
       <LabOrbit />
       {catalog && <Labels />}
       <CameraRig reduced={reduced} />
+      <ViewOffset />
       {catalog && <Picker catalog={catalog} />}
     </>
   );

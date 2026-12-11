@@ -27,8 +27,9 @@ varying vec3 vN;
 varying vec3 vP;
 void main() {
   vec3 view = normalize(cameraPosition - vP);
-  float rim = pow(1.0 - abs(dot(normalize(vN), view)), 3.0);
-  gl_FragColor = vec4(uColor, (0.012 + rim * 0.5) * uDensity * uOpacity);
+  float rim = pow(1.0 - abs(dot(normalize(vN), view)), 4.0);
+  // Dozens of shells add up: keep each one faint so the planet and the fragments stay readable.
+  gl_FragColor = vec4(uColor, (0.006 + rim * 0.05) * uDensity * uOpacity);
 }`;
 
 export function DensityShells() {
@@ -49,7 +50,7 @@ export function DensityShells() {
         uniforms: { uColor: { value: new THREE.Color().lerpColors(new THREE.Color("#FFB547"), new THREE.Color("#FF4057"), Math.min(1, t * 1.4)) }, uDensity: { value: Math.pow(t, 0.8) }, uOpacity: { value: 0 } },
         transparent: true,
         depthWrite: false,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         blending: THREE.AdditiveBlending,
       });
       return { r: 1 + (b.lo + 25) / 6371, m, key: b.lo };

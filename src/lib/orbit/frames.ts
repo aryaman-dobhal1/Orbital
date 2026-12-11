@@ -12,7 +12,7 @@
 //
 // Treating TEME as ECI (ignoring the small equation-of-equinoxes term and polar motion) introduces
 // errors of tens of metres, far below what the visualisation can show.
-import { gstime, sunPos, jday } from "satellite.js";
+import { gstime, sunPos, jday } from "@/lib/orbit/satellite";
 import { R_SCENE } from "./elements";
 
 export type V3 = [number, number, number];

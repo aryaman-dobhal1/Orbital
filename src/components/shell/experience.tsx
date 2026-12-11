@@ -45,9 +45,9 @@ export function useReducedMotion() {
 }
 
 /** Routes that are documents over a dimmed globe rather than globe tools. */
-const READING = ["/about"];
-const NO_TIMEBAR = ["/about", "/control", "/analytics", "/launches"];
-const NO_OBJECT_PANEL = ["/control", "/about"];
+const READING = ["/about", "/database", "/launches"];
+const NO_TIMEBAR = ["/about", "/control", "/analytics", "/launches", "/database"];
+const NO_OBJECT_PANEL = ["/control", "/about", "/database", "/launches"];
 
 export function Experience({ children }: { children: React.ReactNode }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -55,6 +55,16 @@ export function Experience({ children }: { children: React.ReactNode }) {
   const webgl = useSyncExternalStore(noop, hasWebGL2, () => null);
   const reduced = useReducedMotion();
   const path = usePathname();
+
+  // The intro is for people who land on the globe. Anyone who arrived on another page
+  // has already been introduced; don't make them sit through it on their way back.
+  useEffect(() => {
+    if (path !== "/") {
+      try {
+        sessionStorage.setItem("orbital:intro", "1");
+      } catch {}
+    }
+  }, [path]);
 
   useEffect(() => {
     initClock();
